@@ -1,0 +1,914 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADIL ESPORTS Admin</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08090e;color:white;font-family:Arial,sans-serif}
+header{background:#171a25;padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #b51d2a}
+header h2{margin:0;color:#ff3949;font-size:20px}
+button{border:0;padding:11px 14px;border-radius:8px;background:#c92335;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.logout{background:#444}
+nav{display:flex;gap:7px;padding:10px;overflow-x:auto;background:#11131b;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;background:#292d39;font-size:12px}
+nav button.active{background:#c92335}
+.container{max-width:1000px;margin:auto;padding:14px}
+.page{display:none}
+.page.active{display:block}
+.card{background:#151923;border:1px solid #303747;border-radius:12px;padding:15px;margin:12px 0}
+h3{margin:0 0 14px;color:#ff5965}
+label{display:block;margin:12px 0 6px;color:#c8ceda;font-size:13px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #3b4558;border-radius:8px;background:#0c111b;color:white;font-size:14px}
+textarea{min-height:75px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#202635;padding:15px;border-radius:10px;text-align:center}
+.stat b{display:block;font-size:23px;color:#ff5965;margin-bottom:5px}
+.stat span{font-size:12px;color:#c2c8d5}
+.item{background:#202532;border-radius:9px;padding:13px;margin:10px 0;line-height:1.7;overflow-wrap:anywhere}
+.item button{margin:4px 3px 0 0;font-size:12px}
+.green{background:#16894f}
+.orange{background:#b77713}
+.gray{background:#4a5261}
+.red{background:#bd2638}
+.small{font-size:12px;color:#aeb8c9}
+hr{border:0;border-top:1px solid #303747;margin:15px 0}
+.message{padding:10px;border-radius:8px;background:#202532;margin:10px 0;display:none}
+@media(min-width:650px){
+.stats{grid-template-columns:repeat(5,1fr)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🔥 ADIL ESPORTS ADMIN</h2>
+  <button class="logout" onclick="logout()">LOGOUT</button>
+</header>
+
+<nav>
+  <button class="active" onclick="tab('dashboard',this)">DASHBOARD</button>
+  <button onclick="tab('tournaments',this)">TOURNAMENTS</button>
+  <button onclick="tab('players',this)">PLAYERS / COINS</button>
+  <button onclick="tab('joins',this)">JOIN RECORDS</button>
+  <button onclick="tab('wallet',this)">WALLET</button>
+  <button onclick="tab('winners',this)">WINNERS</button>
+  <button onclick="tab('settings',this)">SETTINGS</button>
+</nav>
+
+<div class="container">
+
+<div id="message" class="message"></div>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+  <div class="card">
+    <h3>ADMIN DASHBOARD</h3>
+    <div class="stats">
+      <div class="stat"><b id="tc">0</b><span>Tournaments</span></div>
+      <div class="stat"><b id="pc">0</b><span>Players</span></div>
+      <div class="stat"><b id="jc">0</b><span>Join Records</span></div>
+      <div class="stat"><b id="wc">0</b><span>Wallet Requests</span></div>
+      <div class="stat"><b id="cc">0</b><span>Winner Claims</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TOURNAMENTS -->
+<section id="tournaments" class="page">
+  <div class="card">
+    <h3>CREATE TOURNAMENT</h3>
+
+    <label>Tournament Title</label>
+    <input id="tTitle" placeholder="Tournament name">
+
+    <div class="grid">
+      <div>
+        <label>Game</label>
+        <input id="tGame" value="Free Fire">
+      </div>
+      <div>
+        <label>Mode</label>
+        <select id="tMode">
+          <option>BR Solo</option>
+          <option>BR Duo</option>
+          <option>BR Squad</option>
+          <option>Clash Squad</option>
+          <option>Lone Wolf</option>
+        </select>
+      </div>
+      <div>
+        <label>Maximum Players</label>
+        <select id="tMax">
+          <option value="2">2</option>
+          <option value="12">12</option>
+          <option value="24">24</option>
+          <option value="48" selected>48</option>
+        </select>
+      </div>
+      <div>
+        <label>Entry Fee (Coins)</label>
+        <input id="tFee" type="number" min="0" value="0">
+      </div>
+      <div>
+        <label>Prize Pool (Coins)</label>
+        <input id="tPrize" type="number" min="0" value="0">
+      </div>
+      <div>
+        <label>Date & Time</label>
+        <input id="tTime" type="datetime-local">
+      </div>
+    </div>
+
+    <button style="width:100%;margin-top:15px" onclick="createTournament()">CREATE TOURNAMENT</button>
+  </div>
+
+  <div class="card">
+    <h3>ALL TOURNAMENTS</h3>
+    <div id="tournamentList">Loading...</div>
+  </div>
+</section>
+
+<!-- PLAYERS -->
+<section id="players" class="page">
+  <div class="card">
+    <h3>PLAYER MANAGEMENT</h3>
+    <input id="playerSearch" placeholder="Search name, email or UID" oninput="renderPlayers()">
+    <div id="playerList">Loading...</div>
+  </div>
+
+  <div class="card">
+    <h3>ADD / DEDUCT PLAYER COINS</h3>
+    <label>Player UID</label>
+    <input id="coinUid" placeholder="Player UID">
+
+    <label>Amount</label>
+    <input id="coinAmount" type="number" min="1" placeholder="Coins">
+
+    <label>Action</label>
+    <select id="coinAction">
+      <option value="add">Add Coins</option>
+      <option value="deduct">Deduct Coins</option>
+    </select>
+
+    <button style="width:100%" onclick="changeCoins()">SUBMIT COIN CHANGE</button>
+  </div>
+</section>
+
+<!-- JOIN RECORDS -->
+<section id="joins" class="page">
+  <div class="card">
+    <h3>TOURNAMENT JOIN RECORDS</h3>
+    <div id="joinList">Loading...</div>
+  </div>
+</section>
+
+<!-- WALLET -->
+<section id="wallet" class="page">
+  <div class="card">
+    <h3>WALLET REQUESTS</h3>
+    <div id="walletList">Loading...</div>
+  </div>
+</section>
+
+<!-- WINNERS -->
+<section id="winners" class="page">
+  <div class="card">
+    <h3>WINNER CLAIMS</h3>
+    <div id="winnerList">Loading...</div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="page">
+
+  <div class="card">
+    <h3>💳 PAYMENT SETTINGS</h3>
+
+    <label>Account Title</label>
+    <input id="accountTitle" placeholder="Account title">
+
+    <label>JazzCash Number</label>
+    <input id="jazzCash" placeholder="03xxxxxxxxx">
+
+    <label>Easypaisa Number</label>
+    <input id="easypaisa" placeholder="03xxxxxxxxx">
+
+    <button style="width:100%" onclick="savePayment()">SAVE PAYMENT SETTINGS</button>
+  </div>
+
+  <div class="card">
+    <h3>📲 COMMUNITY SETTINGS</h3>
+
+    <label>WhatsApp Number</label>
+    <input id="support" placeholder="923xxxxxxxxx">
+
+    <label>WhatsApp Group / Contact Link</label>
+    <input id="whatsappLink" placeholder="https://chat.whatsapp.com/...">
+
+    <label>YouTube Channel Link</label>
+    <input id="youtubeLink" placeholder="https://youtube.com/@yourchannel">
+
+    <button style="width:100%" onclick="saveSupport()">SAVE COMMUNITY SETTINGS</button>
+    <p class="small">یہ لنکس Player Profile میں خود دکھائی دیں گے۔</p>
+  </div>
+
+  <div class="card">
+    <h3>💰 WALLET LIMITS</h3>
+
+    <div class="grid">
+      <div>
+        <label>Minimum Deposit</label>
+        <input id="minDeposit" type="number" min="1">
+      </div>
+      <div>
+        <label>Maximum Deposit</label>
+        <input id="maxDeposit" type="number" min="1">
+      </div>
+      <div>
+        <label>Minimum Withdrawal</label>
+        <input id="minWithdrawal" type="number" min="1">
+      </div>
+      <div>
+        <label>Maximum Withdrawal</label>
+        <input id="maxWithdrawal" type="number" min="1">
+      </div>
+    </div>
+
+    <label>Daily Withdrawal Limit</label>
+    <input id="dailyWithdrawalLimit" type="number" min="1">
+
+    <button style="width:100%" onclick="saveWalletLimits()">SAVE WALLET LIMITS</button>
+  </div>
+
+  <div class="card">
+    <h3>📢 ANNOUNCEMENT</h3>
+    <textarea id="announcement" placeholder="Write announcement"></textarea>
+    <button style="width:100%" onclick="saveAnnouncement()">SAVE ANNOUNCEMENT</button>
+  </div>
+
+</section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey:"AIzaSyBdS8WGoFZxgApXn39m3zx1vWoH_DT7zbk",
+  authDomain:"adil-esports.firebaseapp.com",
+  projectId:"adil-esports",
+  storageBucket:"adil-esports.firebasestorage.app",
+  messagingSenderId:"593405760479",
+  appId:"1:593405760479:web:7f55fbc34aa07b76f5aa6a"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+const ADMIN_UID="aPO8ahYRZASu0DKQ0iiaW4SOuj83";
+
+let currentUser=null;
+let players=[];
+let tournaments=[];
+let joins=[];
+let wallets=[];
+let winners=[];
+
+function msg(text){
+  const el=document.getElementById("message");
+  el.style.display="block";
+  el.textContent=text;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function esc(v){
+  return String(v??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function tab(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function money(v){
+  return Number(v||0).toLocaleString();
+}
+
+auth.onAuthStateChanged(async user=>{
+  if(!user){
+    location.href="login.html";
+    return;
+  }
+
+  if(user.uid!==ADMIN_UID){
+    alert("Access denied");
+    await auth.signOut();
+    location.href="login.html";
+    return;
+  }
+
+  currentUser=user;
+  await loadAll();
+});
+
+async function logout(){
+  await auth.signOut();
+  location.href="login.html";
+}
+
+async function loadAll(){
+  try{
+    await Promise.all([
+      loadTournaments(),
+      loadPlayers(),
+      loadJoins(),
+      loadWallet(),
+      loadWinners(),
+      loadPayment(),
+      loadSupport(),
+      loadWalletLimits(),
+      loadAnnouncement()
+    ]);
+    updateCounts();
+  }catch(e){
+    msg("Loading error: "+e.message);
+  }
+}
+
+function updateCounts(){
+  document.getElementById("tc").textContent=tournaments.length;
+  document.getElementById("pc").textContent=players.length;
+  document.getElementById("jc").textContent=joins.length;
+  document.getElementById("wc").textContent=wallets.length;
+  document.getElementById("cc").textContent=winners.length;
+}
+
+/* TOURNAMENTS */
+
+async function loadTournaments(){
+  const snap=await db.collection("tournaments").get();
+  tournaments=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderTournaments();
+}
+
+async function createTournament(){
+  const title=document.getElementById("tTitle").value.trim();
+  const game=document.getElementById("tGame").value.trim();
+  const mode=document.getElementById("tMode").value;
+  const maxPlayers=Number(document.getElementById("tMax").value);
+  const entryFee=Number(document.getElementById("tFee").value);
+  const prizePool=Number(document.getElementById("tPrize").value);
+  const time=document.getElementById("tTime").value;
+
+  if(!title||!game||!time){
+    msg("Please fill tournament title, game and time.");
+    return;
+  }
+
+  if(!Number.isSafeInteger(entryFee)||entryFee<0||
+     !Number.isSafeInteger(prizePool)||prizePool<0){
+    msg("Invalid fee or prize amount.");
+    return;
+  }
+
+  try{
+    await db.collection("tournaments").add({
+      title,game,mode,Mode:mode,maxPlayers,
+      entryFee,prizePool,
+      time,
+      status:"Open",
+      Status:"Open",
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    document.getElementById("tTitle").value="";
+    document.getElementById("tFee").value="0";
+    document.getElementById("tPrize").value="0";
+    msg("Tournament created successfully.");
+    await loadTournaments();
+    updateCounts();
+  }catch(e){msg("Error: "+e.message);}
+}
+
+function renderTournaments(){
+  const box=document.getElementById("tournamentList");
+  if(!tournaments.length){box.innerHTML="No tournaments found.";return;}
+
+  box.innerHTML=tournaments.map(t=>`
+    <div class="item">
+      <b>${esc(t.title||"Untitled")}</b><br>
+      Game: ${esc(t.game||"Free Fire")}<br>
+      Mode: ${esc(t.mode||t.Mode||"-")}<br>
+      Fee: ${money(t.entryFee)} Coins<br>
+      Prize: ${money(t.prizePool)} Coins<br>
+      Max Players: ${money(t.maxPlayers||0)}<br>
+      Status: <b>${esc(t.status||t.Status||"Open")}</b><br>
+      <button onclick="roomDetails('${t.id}')">ROOM DETAILS</button>
+      <button class="orange" onclick="editTournament('${t.id}')">EDIT</button>
+      <button class="gray" onclick="toggleTournament('${t.id}')">OPEN / CLOSE</button>
+      <button class="red" onclick="deleteTournament('${t.id}')">DELETE</button>
+    </div>
+  `).join("");
+}
+
+async function toggleTournament(id){
+  const t=tournaments.find(x=>x.id===id);
+  if(!t)return;
+  const next=(t.status||t.Status)==="Open"?"Closed":"Open";
+  try{
+    await db.collection("tournaments").doc(id).update({
+      status:next,Status:next
+    });
+    await loadTournaments();
+    msg("Tournament status updated.");
+  }catch(e){msg(e.message);}
+}
+
+async function editTournament(id){
+  const t=tournaments.find(x=>x.id===id);
+  if(!t)return;
+
+  const title=prompt("Tournament title:",t.title||"");
+  if(title===null)return;
+  const fee=prompt("Entry fee:",t.entryFee||0);
+  if(fee===null)return;
+  const prize=prompt("Prize pool:",t.prizePool||0);
+  if(prize===null)return;
+  const max=prompt("Maximum players:",t.maxPlayers||48);
+  if(max===null)return;
+
+  const entryFee=Number(fee),prizePool=Number(prize),maxPlayers=Number(max);
+  if(!title.trim()||!Number.isSafeInteger(entryFee)||entryFee<0||
+     !Number.isSafeInteger(prizePool)||prizePool<0||
+     !Number.isSafeInteger(maxPlayers)||maxPlayers<1){
+    msg("Invalid tournament details.");
+    return;
+  }
+
+  try{
+    await db.collection("tournaments").doc(id).update({
+      title:title.trim(),entryFee,prizePool,maxPlayers
+    });
+    await loadTournaments();
+    msg("Tournament updated.");
+  }catch(e){msg(e.message);}
+}
+
+async function roomDetails(id){
+  const roomId=prompt("Enter Room ID:");
+  if(roomId===null)return;
+  const roomPassword=prompt("Enter Room Password:");
+  if(roomPassword===null)return;
+
+  try{
+    await db.collection("tournamentRooms").doc(id).set({
+      roomId,roomPassword,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+    msg("Room details saved.");
+  }catch(e){msg(e.message);}
+}
+
+async function deleteTournament(id){
+  if(!confirm("Delete this tournament and its room details?"))return;
+  try{
+    await db.collection("tournaments").doc(id).delete();
+    await db.collection("tournamentRooms").doc(id).delete();
+    await loadTournaments();
+    updateCounts();
+    msg("Tournament deleted.");
+  }catch(e){msg(e.message);}
+}
+
+/* PLAYERS */
+
+async function loadPlayers(){
+  const snap=await db.collection("users").get();
+  players=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderPlayers();
+}
+
+function renderPlayers(){
+  const q=(document.getElementById("playerSearch").value||"").toLowerCase();
+  const filtered=players.filter(p=>
+    (p.displayName||p.name||"").toLowerCase().includes(q)||
+    (p.email||"").toLowerCase().includes(q)||
+    p.id.toLowerCase().includes(q)
+  );
+
+  const box=document.getElementById("playerList");
+  if(!filtered.length){box.innerHTML="No players found.";return;}
+
+  box.innerHTML=filtered.map(p=>`
+    <div class="item">
+      <b>${esc(p.displayName||p.name||"Player")}</b><br>
+      Email: ${esc(p.email||"-")}<br>
+      UID: ${esc(p.id)}<br>
+      Balance: <b>${money(p.balance??p.coins)} Coins</b><br>
+      Status: ${esc(p.status||"active")}<br>
+      <button onclick="fillCoinUid('${p.id}')">SELECT PLAYER</button>
+      <button class="${p.status==="blocked"||p.status==="banned"?"green":"orange"}"
+      onclick="toggleBlock('${p.id}')">
+      ${p.status==="blocked"||p.status==="banned"?"UNBLOCK":"BLOCK"}
+      </button>
+    </div>
+  `).join("");
+}
+
+function fillCoinUid(uid){
+  document.getElementById("coinUid").value=uid;
+  msg("Player selected.");
+}
+
+async function toggleBlock(uid){
+  const p=players.find(x=>x.id===uid);
+  if(!p)return;
+  const blocked=p.status==="blocked"||p.status==="banned";
+  try{
+    await db.collection("users").doc(uid).update({
+      status:blocked?"active":"blocked"
+    });
+    await loadPlayers();
+    msg(blocked?"Player unblocked.":"Player blocked.");
+  }catch(e){msg(e.message);}
+}
+
+async function changeCoins(){
+  const uid=document.getElementById("coinUid").value.trim();
+  const amount=Number(document.getElementById("coinAmount").value);
+  const action=document.getElementById("coinAction").value;
+
+  if(!uid||!Number.isSafeInteger(amount)||amount<=0){
+    msg("Enter valid player UID and amount.");
+    return;
+  }
+
+  try{
+    await db.runTransaction(async tx=>{
+      const ref=db.collection("users").doc(uid);
+      const snap=await tx.get(ref);
+      if(!snap.exists)throw new Error("Player not found.");
+
+      const data=snap.data();
+      const balance=Number(data.balance??data.coins??0);
+      const next=action==="add"?balance+amount:balance-amount;
+
+      if(next<0)throw new Error("Insufficient player balance.");
+
+      tx.update(ref,{balance:next});
+
+      const log=db.collection("walletTransactions").doc();
+      tx.set(log,{
+        uid,amount,
+        type:action==="add"?"admin_add":"admin_deduct",
+        status:"Completed",
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+
+    document.getElementById("coinAmount").value="";
+    await loadPlayers();
+    msg("Player coins updated.");
+  }catch(e){msg("Coin update failed: "+e.message);}
+}
+
+/* JOIN RECORDS */
+
+async function loadJoins(){
+  const snap=await db.collection("joinRequests").get();
+  joins=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderJoins();
+}
+
+function renderJoins(){
+  const box=document.getElementById("joinList");
+  if(!joins.length){box.innerHTML="No join records.";return;}
+
+  box.innerHTML=joins.map(j=>`
+    <div class="item">
+      <b>${esc(j.playerName||"Player")}</b><br>
+      Email: ${esc(j.playerEmail||"-")}<br>
+      Player UID: ${esc(j.playerUid||j.uid||"-")}<br>
+      Tournament: ${esc(j.tournamentTitle||j.tournamentId||"-")}<br>
+      Entry Fee: ${money(j.entryFee)} Coins<br>
+      Status: ${esc(j.status||"-")}
+    </div>
+  `).join("");
+}
+
+/* WALLET */
+
+async function loadWallet(){
+  const snap=await db.collection("walletRequests").get();
+  wallets=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderWallet();
+}
+
+function renderWallet(){
+  const box=document.getElementById("walletList");
+  if(!wallets.length){box.innerHTML="No wallet requests.";return;}
+
+  box.innerHTML=wallets.map(w=>`
+    <div class="item">
+      <b>${esc(w.type||"Request")} — ${money(w.amount)} Coins</b><br>
+      Player: ${esc(w.email||w.uid||"-")}<br>
+      UID: ${esc(w.uid||"-")}<br>
+      Method: ${esc(w.method||"-")}<br>
+      Account Name: ${esc(w.accountName||"-")}<br>
+      Account Number: ${esc(w.accountNumber||"-")}<br>
+      Status: <b>${esc(w.status||"Pending")}</b><br>
+      ${w.receiptUrl?`<a style="color:#65baff" href="${esc(w.receiptUrl)}" target="_blank">VIEW RECEIPT</a><br>`:""}
+      ${String(w.status||"Pending").toLowerCase()==="pending"?`
+        <button class="green" onclick="processWallet('${w.id}','approve')">APPROVE</button>
+        <button class="red" onclick="processWallet('${w.id}','reject')">REJECT</button>
+      `:""}
+    </div>
+  `).join("");
+}
+
+async function processWallet(id,action){
+  const request=wallets.find(w=>w.id===id);
+  if(!request)return;
+  if(!confirm(action.toUpperCase()+" this wallet request?"))return;
+
+  try{
+    await db.runTransaction(async tx=>{
+      const ref=db.collection("walletRequests").doc(id);
+      const snap=await tx.get(ref);
+      if(!snap.exists)throw new Error("Request not found.");
+
+      const w=snap.data();
+      if(String(w.status||"").toLowerCase()!=="pending")
+        throw new Error("This request has already been processed.");
+
+      const uid=w.uid;
+      if(!uid)throw new Error("Request has no player UID.");
+
+      const userRef=db.collection("users").doc(uid);
+      const userSnap=await tx.get(userRef);
+      if(!userSnap.exists)throw new Error("Player not found.");
+
+      const amount=Number(w.amount);
+      if(!Number.isSafeInteger(amount)||amount<=0)
+        throw new Error("Invalid request amount.");
+
+      const isDeposit=String(w.type||"").toLowerCase()==="deposit";
+      const data=userSnap.data();
+      let balance=Number(data.balance??data.coins??0);
+
+      if(isDeposit&&action==="approve"){
+        balance+=amount;
+        tx.update(userRef,{balance});
+      }
+
+      if(!isDeposit&&action==="approve"&&w.balanceDeducted!==true){
+        if(balance<amount)throw new Error("Player has insufficient balance.");
+        balance-=amount;
+        tx.update(userRef,{balance});
+      }
+
+      if(!isDeposit&&action==="reject"&&
+         w.balanceDeducted===true&&w.refundProcessed!==true){
+        balance+=amount;
+        tx.update(userRef,{balance});
+      }
+
+      tx.update(ref,{
+        status:action==="approve"?"Approved":"Rejected",
+        processedAt:firebase.firestore.FieldValue.serverTimestamp(),
+        ...(action==="reject"&&!isDeposit?{refundProcessed:true}:{})
+      });
+    });
+
+    await loadWallet();
+    await loadPlayers();
+    updateCounts();
+    msg("Wallet request "+action+"d successfully.");
+  }catch(e){msg("Wallet error: "+e.message);}
+}
+
+/* WINNERS */
+
+async function loadWinners(){
+  const snap=await db.collection("winnerClaims").get();
+  winners=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderWinners();
+}
+
+function renderWinners(){
+  const box=document.getElementById("winnerList");
+  if(!winners.length){box.innerHTML="No winner claims.";return;}
+
+  box.innerHTML=winners.map(w=>`
+    <div class="item">
+      <b>${esc(w.playerName||w.name||"Player")}</b><br>
+      UID: ${esc(w.uid||w.playerUid||"-")}<br>
+      Match: ${esc(w.matchId||w.tournamentTitle||"-")}<br>
+      Status: ${esc(w.status||"Pending")}<br>
+      ${w.screenshotUrl?`<a href="${esc(w.screenshotUrl)}" target="_blank" style="color:#65baff">VIEW SCREENSHOT</a><br>`:""}
+      ${String(w.status||"Pending").toLowerCase()==="pending"?`
+        <button class="green" onclick="processWinner('${w.id}','approve')">APPROVE (+100 POINTS)</button>
+        <button class="red" onclick="processWinner('${w.id}','reject')">REJECT</button>
+      `:""}
+    </div>
+  `).join("");
+}
+
+async function processWinner(id,action){
+  if(!confirm(action.toUpperCase()+" winner claim?"))return;
+
+  try{
+    await db.runTransaction(async tx=>{
+      const ref=db.collection("winnerClaims").doc(id);
+      const snap=await tx.get(ref);
+      if(!snap.exists)throw new Error("Claim not found.");
+
+      const w=snap.data();
+      if(String(w.status||"").toLowerCase()!=="pending")
+        throw new Error("Claim already processed.");
+
+      if(action==="approve"){
+        const uid=w.uid||w.playerUid;
+        if(!uid)throw new Error("Player UID missing.");
+
+        const userRef=db.collection("users").doc(uid);
+        const userSnap=await tx.get(userRef);
+        if(!userSnap.exists)throw new Error("Player not found.");
+
+        const data=userSnap.data();
+        const month=new Date().toISOString().slice(0,7);
+        const sameMonth=data.lastWinMonth===month;
+
+        tx.update(userRef,{
+          monthlyWins:sameMonth?Number(data.monthlyWins||0)+1:1,
+          winnerPoints:Number(data.winnerPoints||0)+100,
+          lastWinMonth:month
+        });
+
+        const resultRef=db.collection("matchResults").doc(w.matchId||id);
+        tx.set(resultRef,{
+          uid,
+          playerName:w.playerName||w.name||"",
+          matchId:w.matchId||id,
+          tournamentTitle:w.tournamentTitle||"",
+          pointsAwarded:100,
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()
+        },{merge:true});
+      }
+
+      tx.update(ref,{
+        status:action==="approve"?"Approved":"Rejected",
+        pointsAwarded:action==="approve"?100:0,
+        processedAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+
+    await loadWinners();
+    await loadPlayers();
+    updateCounts();
+    msg("Winner claim "+action+"d.");
+  }catch(e){msg("Winner error: "+e.message);}
+}
+
+/* PAYMENT SETTINGS */
+
+async function loadPayment(){
+  const snap=await db.collection("settings").doc("payment").get();
+  if(!snap.exists)return;
+  const d=snap.data();
+  document.getElementById("accountTitle").value=d.accountTitle||"";
+  document.getElementById("jazzCash").value=d.jazzCash||"";
+  document.getElementById("easypaisa").value=d.easypaisa||"";
+}
+
+async function savePayment(){
+  try{
+    await db.collection("settings").doc("payment").set({
+      accountTitle:document.getElementById("accountTitle").value.trim(),
+      jazzCash:document.getElementById("jazzCash").value.trim(),
+      easypaisa:document.getElementById("easypaisa").value.trim(),
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+    msg("Payment settings saved.");
+  }catch(e){msg(e.message);}
+}
+
+/* COMMUNITY SETTINGS */
+
+async function loadSupport(){
+  const snap=await db.collection("settings").doc("support").get();
+  if(!snap.exists)return;
+  const d=snap.data();
+
+  document.getElementById("support").value=d.whatsapp||"";
+  document.getElementById("whatsappLink").value=d.whatsappLink||"";
+  document.getElementById("youtubeLink").value=d.youtubeLink||"";
+}
+
+async function saveSupport(){
+  const whatsapp=document.getElementById("support").value.trim();
+  const whatsappLink=document.getElementById("whatsappLink").value.trim();
+  const youtubeLink=document.getElementById("youtubeLink").value.trim();
+
+  if(whatsappLink&&!/^https:\/\/\S+/i.test(whatsappLink)){
+    msg("Enter a valid WhatsApp link starting with https://");
+    return;
+  }
+  if(youtubeLink&&!/^https:\/\/\S+/i.test(youtubeLink)){
+    msg("Enter a valid YouTube link starting with https://");
+    return;
+  }
+
+  try{
+    await db.collection("settings").doc("support").set({
+      whatsapp,
+      whatsappLink,
+      youtubeLink,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+
+    msg("Community settings saved successfully.");
+  }catch(e){msg("Community save error: "+e.message);}
+}
+
+/* WALLET LIMITS */
+
+async function loadWalletLimits(){
+  const snap=await db.collection("settings").doc("walletLimits").get();
+  const d=snap.exists?snap.data():{};
+
+  document.getElementById("minDeposit").value=d.minDeposit??100;
+  document.getElementById("maxDeposit").value=d.maxDeposit??50000;
+  document.getElementById("minWithdrawal").value=d.minWithdrawal??100;
+  document.getElementById("maxWithdrawal").value=d.maxWithdrawal??50000;
+  document.getElementById("dailyWithdrawalLimit").value=d.dailyWithdrawalLimit??100000;
+}
+
+async function saveWalletLimits(){
+  const fields=[
+    "minDeposit","maxDeposit","minWithdrawal",
+    "maxWithdrawal","dailyWithdrawalLimit"
+  ];
+  const values={};
+
+  for(const key of fields){
+    const value=Number(document.getElementById(key).value);
+    if(!Number.isSafeInteger(value)||value<1){
+      msg("Please enter valid positive limits.");
+      return;
+    }
+    values[key]=value;
+  }
+
+  if(values.minDeposit>values.maxDeposit||
+     values.minWithdrawal>values.maxWithdrawal){
+    msg("Minimum limit cannot be greater than maximum limit.");
+    return;
+  }
+
+  try{
+    await db.collection("settings").doc("walletLimits").set({
+      ...values,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+    msg("Wallet limits saved.");
+  }catch(e){msg(e.message);}
+}
+
+/* ANNOUNCEMENT */
+
+async function loadAnnouncement(){
+  const snap=await db.collection("settings").doc("announcement").get();
+  if(snap.exists){
+    document.getElementById("announcement").value=
+      snap.data().text||"";
+  }
+}
+
+async function saveAnnouncement(){
+  try{
+    await db.collection("settings").doc("announcement").set({
+      text:document.getElementById("announcement").value.trim(),
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+    msg("Announcement saved.");
+  }catch(e){msg(e.message);}
+}
+</script>
+
+</body>
+                                                              </html>

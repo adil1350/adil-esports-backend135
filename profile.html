@@ -1,0 +1,641 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Profile - ADIL ESPORTS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial;padding:16px 16px 90px}
+.container{max-width:600px;margin:auto}
+h2{color:#35baff}
+.card{background:#141d2d;border:1px solid #263851;border-radius:15px;padding:17px;margin:15px 0}
+.center{text-align:center}
+.avatar{width:75px;height:75px;border-radius:50%;background:#087fc7;display:grid;place-items:center;font-size:30px;font-weight:bold;margin:auto}
+.name{font-size:21px;font-weight:bold;margin-top:12px}
+.email,.muted{color:#a9bad0;font-size:13px;line-height:1.5;word-break:break-word}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#0b1422;padding:15px;border-radius:10px;text-align:center}
+.stat b{display:block;color:#35baff;font-size:22px;margin-bottom:5px}
+.stat span{font-size:12px;color:#b9c9dd}
+label{display:block;color:#b9c9dd;margin:12px 0 6px;font-size:14px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #344760;background:#0b1422;color:white;font-size:15px}
+button{padding:13px;border:0;border-radius:9px;background:#078de0;color:white;font-weight:bold;width:100%;margin-top:14px;font-size:15px}
+button:disabled{opacity:.5}
+.logout{background:#c83242}
+.payment-number{font-size:18px;color:#5ee7a1;font-weight:bold;word-break:break-all}
+.wallet-tabs{display:flex;gap:10px}
+.wallet-tabs button{flex:1;background:#263851;margin:0}
+.wallet-tabs button.active{background:#078de0}
+.wallet-form{display:none}
+.wallet-form.active{display:block}
+.notice{background:#0b1422;padding:11px;border-radius:9px;color:#b9c9dd;font-size:13px;line-height:1.5;margin:12px 0}
+.request{background:#0b1422;padding:12px;border-radius:9px;margin:9px 0;font-size:13px;line-height:1.7}
+.status{color:#ffc65c;font-weight:bold}
+#message{font-size:13px;margin-top:12px;line-height:1.5}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111c2c;display:flex;justify-content:space-around;padding:14px 5px;border-top:1px solid #263851}
+nav a{color:#c5d8ed;text-decoration:none;font-size:12px}
+nav a.active{color:#35baff;font-weight:bold}
+
+/* Official Community - same blue profile design */
+.social-link{
+ display:block;
+ text-align:center;
+ text-decoration:none;
+ padding:13px;
+ border-radius:9px;
+ margin-top:12px;
+ font-size:14px;
+ font-weight:bold;
+ color:white;
+ background:#078de0;
+}
+.social-link.youtube{background:#c83242}
+.social-link.whatsapp{background:#087fc7}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h2>🔥 ADIL ESPORTS</h2>
+
+<div class="card center">
+ <div class="avatar" id="avatar">P</div>
+ <div class="name" id="playerName">Loading...</div>
+ <div class="email" id="playerEmail"></div>
+</div>
+
+<div class="card">
+ <h3>🏆 Player Statistics</h3>
+ <div class="stats">
+  <div class="stat"><b id="balance">0</b><span>Available Coins</span></div>
+  <div class="stat"><b id="wins">0</b><span>Monthly Wins</span></div>
+  <div class="stat"><b id="points">0</b><span>Winner Points</span></div>
+  <div class="stat"><b id="matches">0</b><span>Joined Matches</span></div>
+ </div>
+</div>
+
+<div class="card">
+ <h3>✏️ Edit Profile</h3>
+ <label>Player Name</label>
+ <input id="newName" maxlength="35" placeholder="Enter player name">
+ <button onclick="saveProfile()">SAVE PROFILE</button>
+</div>
+
+<div class="card">
+ <h3>💳 Official Payment Details</h3>
+ <p class="muted">Official account details for deposits.</p>
+ <label>Account Title</label>
+ <div class="payment-number" id="accountTitle">Loading...</div>
+ <label>JazzCash Number</label>
+ <div class="payment-number" id="jazzCash">Loading...</div>
+ <label>Easypaisa Number</label>
+ <div class="payment-number" id="easypaisa">Loading...</div>
+</div>
+
+<!-- NEW: OFFICIAL COMMUNITY LINKS -->
+<div class="card">
+ <h3>📲 Official Community</h3>
+ <p class="muted">Contact us on WhatsApp and follow our YouTube channel.</p>
+
+ <label>WhatsApp Number</label>
+ <div class="payment-number" id="communityNumber">Not added yet</div>
+
+ <a id="profileWhatsApp"
+ class="social-link whatsapp"
+ href="#"
+ target="_blank"
+ rel="noopener"
+ style="display:none">
+ 📲 WHATSAPP CONTACT / GROUP
+ </a>
+
+ <a id="profileYouTube"
+ class="social-link youtube"
+ href="#"
+ target="_blank"
+ rel="noopener"
+ style="display:none">
+ ▶ YOUTUBE CHANNEL
+ </a>
+
+ <p class="muted" id="socialMessage">Loading official links...</p>
+</div>
+
+<div class="card">
+ <h3>💰 My Wallet</h3>
+
+ <div class="wallet-tabs">
+  <button id="depositTab" class="active"
+   onclick="showForm('deposit')">DEPOSIT</button>
+
+  <button id="withdrawTab"
+   onclick="showForm('withdrawal')">WITHDRAW</button>
+ </div>
+
+ <!-- DEPOSIT FORM -->
+ <div id="depositForm" class="wallet-form active">
+  <div class="notice" id="depositLimitText">Loading limits...</div>
+
+  <label>Deposit Method</label>
+  <select id="depositMethod">
+   <option value="JazzCash">JazzCash</option>
+   <option value="Easypaisa">Easypaisa</option>
+  </select>
+
+  <label>Deposit Amount (Coins)</label>
+  <input id="depositAmount" type="number" min="1"
+   placeholder="Enter deposit amount">
+
+  <label>Your Account Title</label>
+  <input id="depositName" type="text"
+   placeholder="Enter your account title">
+
+  <label>Your Account Number</label>
+  <input id="depositNumber" type="text"
+   placeholder="Enter your JazzCash/Easypaisa number">
+
+  <button id="depositBtn" onclick="submitWallet('deposit')">
+   SUBMIT DEPOSIT REQUEST
+  </button>
+ </div>
+
+ <!-- WITHDRAWAL FORM -->
+ <div id="withdrawForm" class="wallet-form">
+  <div class="notice" id="withdrawLimitText">Loading limits...</div>
+
+  <label>Withdrawal Method</label>
+  <select id="withdrawMethod">
+   <option value="JazzCash">JazzCash</option>
+   <option value="Easypaisa">Easypaisa</option>
+   <option value="UPay">UPay</option>
+   <option value="Nayapay">Nayapay</option>
+   <option value="SadaPay">SadaPay</option>
+  </select>
+
+  <label>Withdrawal Amount (Coins)</label>
+  <input id="withdrawAmount" type="number" min="1"
+   placeholder="Enter withdrawal amount">
+
+  <label>Your Account Title</label>
+  <input id="withdrawName" type="text"
+   placeholder="Enter your account title">
+
+  <label>Your Account Number</label>
+  <input id="withdrawNumber" type="text"
+   placeholder="Enter receiving account number">
+
+  <button id="withdrawBtn" onclick="submitWallet('withdrawal')">
+   SUBMIT WITHDRAWAL REQUEST
+  </button>
+ </div>
+
+ <div id="message"></div>
+</div>
+
+<div class="card">
+ <h3>📜 My Wallet Requests</h3>
+ <div id="requests">Loading requests...</div>
+</div>
+
+<div class="card">
+ <button class="logout" onclick="logout()">LOG OUT</button>
+</div>
+
+</div>
+
+<nav>
+ <a href="index.html">🏠 Home</a>
+ <a href="my-match.html">🎮 My Matches</a>
+ <a class="active" href="profile.html">👤 Profile</a>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyBdS8WGoFZxgApXn39m3zx1vWoH_DT7zbk",
+ authDomain:"adil-esports.firebaseapp.com",
+ projectId:"adil-esports",
+ storageBucket:"adil-esports.firebasestorage.app",
+ messagingSenderId:"593405760479",
+ appId:"1:593405760479:web:7f55fbc34aa07b76f5aa6a"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+const WALLET_API="/.netlify/functions/wallet";
+
+let currentUser=null;
+
+let limits={
+ minDeposit:100,
+ maxDeposit:50000,
+ minWithdrawal:100,
+ maxWithdrawal:50000,
+ dailyWithdrawalLimit:100000
+};
+
+function show(id,value){
+ document.getElementById(id).textContent=value;
+}
+
+function showMessage(message,color){
+ const el=document.getElementById("message");
+ el.textContent=message;
+ el.style.color=color||"#5ee7a1";
+}
+
+/* Both wallet tabs */
+function showForm(type){
+
+ const deposit=type==="deposit";
+
+ document.getElementById("depositForm").classList.toggle("active",deposit);
+ document.getElementById("withdrawForm").classList.toggle("active",!deposit);
+
+ document.getElementById("depositTab").classList.toggle("active",deposit);
+ document.getElementById("withdrawTab").classList.toggle("active",!deposit);
+
+ showMessage("");
+}
+
+async function loadProfile(user){
+
+ currentUser=user;
+
+ const userSnap=await db.collection("users").doc(user.uid).get();
+
+ if(!userSnap.exists){
+  show("playerName","Profile not found");
+  return;
+ }
+
+ const u=userSnap.data();
+
+ if(u.blocked===true||
+ ["blocked","banned","disabled"].includes(u.status)){
+
+  alert("Your account is blocked. Contact Admin.");
+  await auth.signOut();
+  location.replace("player-login.html");
+  return;
+ }
+
+ const name=u.displayName||u.name||"Player";
+
+ show("playerName",name);
+ show("playerEmail",user.email||"");
+ show("avatar",name.charAt(0).toUpperCase());
+
+ document.getElementById("newName").value=name;
+
+ show("balance",Number(u.balance??u.coins??0).toLocaleString());
+ show("wins",Number(u.monthlyWins||0));
+ show("points",Number(u.winnerPoints||0));
+
+ const joins=await db.collection("joinRequests")
+  .where("playerUid","==",user.uid).get();
+
+ show("matches",joins.size);
+
+ await loadPayment();
+ await loadLimits();
+ await loadRequests();
+ await loadOfficialLinks();
+}
+
+async function loadPayment(){
+
+ const snap=await db.collection("settings").doc("payment").get();
+ const p=snap.exists?snap.data():{};
+
+ show("accountTitle",p.accountTitle||"FAIZAN ADIL");
+ show("jazzCash",p.jazzCash||"Not added by Admin");
+ show("easypaisa",p.easypaisa||"Not added by Admin");
+}
+
+async function loadLimits(){
+
+ const snap=await db.collection("settings").doc("walletLimits").get();
+
+ if(snap.exists){
+
+  const d=snap.data();
+
+  limits={
+   minDeposit:Number(d.minDeposit??100),
+   maxDeposit:Number(d.maxDeposit??50000),
+   minWithdrawal:Number(d.minWithdrawal??100),
+   maxWithdrawal:Number(d.maxWithdrawal??50000),
+   dailyWithdrawalLimit:Number(d.dailyWithdrawalLimit??100000)
+  };
+ }
+
+ show("depositLimitText",
+  "Minimum: "+limits.minDeposit+
+  " | Maximum: "+limits.maxDeposit+" Coins");
+
+ show("withdrawLimitText",
+  "Minimum: "+limits.minWithdrawal+
+  " | Maximum: "+limits.maxWithdrawal+
+  " | Daily: "+limits.dailyWithdrawalLimit+" Coins");
+}
+
+/* NEW: LOAD WHATSAPP AND YOUTUBE FROM ADMIN SETTINGS */
+
+function validExternalLink(value){
+ if(!value)return "";
+
+ try{
+  const url=new URL(value);
+  if(url.protocol==="https:"||url.protocol==="http:"){
+   return url.href;
+  }
+ }catch(e){}
+
+ return "";
+}
+
+async function loadOfficialLinks(){
+
+ const whatsappBtn=document.getElementById("profileWhatsApp");
+ const youtubeBtn=document.getElementById("profileYouTube");
+ const message=document.getElementById("socialMessage");
+
+ try{
+
+  const snap=await db.collection("settings").doc("support").get();
+
+  if(!snap.exists){
+   whatsappBtn.style.display="none";
+   youtubeBtn.style.display="none";
+   message.textContent="Official links have not been added by Admin yet.";
+   return;
+  }
+
+  const d=snap.data();
+
+  const number=String(d.whatsapp||"").trim();
+
+  if(number){
+   show("communityNumber",number);
+  }else{
+   show("communityNumber","Not added yet");
+  }
+
+  let waLink=validExternalLink(d.whatsappLink);
+
+  if(!waLink&&number){
+   const cleanNumber=number.replace(/\D/g,"");
+   if(cleanNumber){
+    waLink="https://wa.me/"+cleanNumber;
+   }
+  }
+
+  if(waLink){
+   whatsappBtn.href=waLink;
+   whatsappBtn.style.display="block";
+  }else{
+   whatsappBtn.style.display="none";
+  }
+
+  const ytLink=validExternalLink(d.youtubeLink);
+
+  if(ytLink){
+   youtubeBtn.href=ytLink;
+   youtubeBtn.style.display="block";
+  }else{
+   youtubeBtn.style.display="none";
+  }
+
+  message.textContent=
+   (waLink||ytLink)?
+   "Official ADIL ESPORTS social links.":
+   "Official links have not been added by Admin yet.";
+
+ }catch(e){
+
+  console.log("Social links error:",e);
+
+  whatsappBtn.style.display="none";
+  youtubeBtn.style.display="none";
+
+  message.textContent="Could not load official links.";
+ }
+}
+
+async function loadRequests(){
+
+ const box=document.getElementById("requests");
+
+ try{
+
+  const snap=await db.collection("walletRequests")
+   .where("uid","==",currentUser.uid).get();
+
+  if(snap.empty){
+   box.textContent="No wallet requests yet.";
+   return;
+  }
+
+  const items=[];
+
+  snap.forEach(doc=>{
+   items.push({id:doc.id,...doc.data()});
+  });
+
+  items.sort((a,b)=>{
+   const ta=a.createdAt?.toMillis?.()||0;
+   const tb=b.createdAt?.toMillis?.()||0;
+   return tb-ta;
+  });
+
+  box.innerHTML="";
+
+  items.slice(0,30).forEach(r=>{
+
+   const div=document.createElement("div");
+   div.className="request";
+
+   const title=document.createElement("b");
+   title.textContent=(r.type||"Request").toUpperCase()+
+    " - "+(r.method||"");
+
+   const amount=document.createElement("div");
+   amount.textContent="Amount: "+Number(r.amount||0)+" Coins";
+
+   const status=document.createElement("div");
+   status.className="status";
+   status.textContent="Status: "+(r.status||"Pending");
+
+   div.append(title,amount,status);
+   box.appendChild(div);
+  });
+
+ }catch(e){
+  box.textContent="Could not load requests: "+e.message;
+ }
+}
+
+async function saveProfile(){
+
+ if(!currentUser)return;
+
+ const name=document.getElementById("newName").value.trim();
+
+ if(name.length<3){
+  alert("Name must be at least 3 characters");
+  return;
+ }
+
+ try{
+
+  await db.collection("users").doc(currentUser.uid).update({
+   displayName:name
+  });
+
+  show("playerName",name);
+  show("avatar",name.charAt(0).toUpperCase());
+
+  alert("Profile updated successfully");
+
+ }catch(e){
+  alert("Update error: "+e.message);
+ }
+}
+
+async function submitWallet(type){
+
+ if(!currentUser){
+  showMessage("Please login first","#ff7777");
+  return;
+ }
+
+ const isDeposit=type==="deposit";
+
+ const amount=Number(document.getElementById(
+  isDeposit?"depositAmount":"withdrawAmount"
+ ).value);
+
+ const method=document.getElementById(
+  isDeposit?"depositMethod":"withdrawMethod"
+ ).value;
+
+ const accountName=document.getElementById(
+  isDeposit?"depositName":"withdrawName"
+ ).value.trim();
+
+ const accountNumber=document.getElementById(
+  isDeposit?"depositNumber":"withdrawNumber"
+ ).value.trim();
+
+ const min=isDeposit?limits.minDeposit:limits.minWithdrawal;
+ const max=isDeposit?limits.maxDeposit:limits.maxWithdrawal;
+
+ if(!Number.isFinite(amount)||amount<=0){
+  showMessage("Enter a valid amount.","#ff7777");
+  return;
+ }
+
+ if(amount<min||amount>max){
+  showMessage("Amount must be between "+min+
+   " and "+max+" Coins.","#ff7777");
+  return;
+ }
+
+ if(!accountName||!accountNumber){
+  showMessage("Enter your Account Title and Account Number.","#ff7777");
+  return;
+ }
+
+ const btn=document.getElementById(
+  isDeposit?"depositBtn":"withdrawBtn"
+ );
+
+ btn.disabled=true;
+ btn.textContent="PLEASE WAIT...";
+
+ try{
+
+  const token=await currentUser.getIdToken();
+
+  const response=await fetch(WALLET_API,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+token
+   },
+   body:JSON.stringify({
+    type:type,
+    amount:amount,
+    method:method,
+    accountName:accountName,
+    accountNumber:accountNumber
+   })
+  });
+
+  const result=await response.json();
+
+  if(!response.ok||!result.success){
+   throw new Error(result.error||"Wallet request failed");
+  }
+
+  showMessage(
+   isDeposit
+    ?"Deposit request submitted. Await Admin approval."
+    :"Withdrawal request submitted successfully.",
+   "#5ee7a1"
+  );
+
+  document.getElementById(
+   isDeposit?"depositAmount":"withdrawAmount"
+  ).value="";
+
+  await loadProfile(currentUser);
+
+ }catch(e){
+
+  showMessage("Error: "+e.message,"#ff7777");
+
+ }finally{
+
+  btn.disabled=false;
+  btn.textContent=isDeposit
+   ?"SUBMIT DEPOSIT REQUEST"
+   :"SUBMIT WITHDRAWAL REQUEST";
+ }
+}
+
+async function logout(){
+
+ try{
+  await auth.signOut();
+  location.replace("player-login.html");
+ }catch(e){
+  alert(e.message);
+ }
+}
+
+auth.onAuthStateChanged(async user=>{
+
+ if(!user){
+  location.replace("player-login.html");
+  return;
+ }
+
+ try{
+  await loadProfile(user);
+ }catch(e){
+  showMessage("Profile loading error: "+e.message,"#ff7777");
+ }
+});
+</script>
+</body>
+   </html>

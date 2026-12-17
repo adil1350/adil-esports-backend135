@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADIL ESPORTS - Admin Login</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;display:flex;align-items:center;
+justify-content:center;background:#080d18;color:white;
+font-family:Arial,sans-serif;padding:20px
+}
+.login{
+width:100%;max-width:380px;background:#151e2e;
+padding:28px;border-radius:16px;
+border:1px solid #34445c;box-shadow:0 10px 35px #0008
+}
+.logo{text-align:center;font-size:45px}
+h2{text-align:center;color:#ff4655;margin:10px 0}
+p{text-align:center;color:#aab6c8;font-size:13px}
+input{
+width:100%;padding:14px;margin:10px 0;
+background:#080d18;border:1px solid #34445c;
+border-radius:8px;color:white;font-size:15px
+}
+button{
+width:100%;padding:14px;margin-top:12px;
+background:#e63946;color:white;border:0;
+border-radius:8px;font-weight:bold;font-size:16px
+}
+#message{text-align:center;margin-top:15px;font-size:13px}
+</style>
+</head>
+
+<body>
+<div class="login">
+<div class="logo">👑</div>
+<h2>ADMIN LOGIN</h2>
+<p>ADIL ESPORTS CONTROL PANEL</p>
+
+<form id="loginForm">
+<input id="email" type="email" placeholder="Admin Email" required>
+<input id="password" type="password" placeholder="Password" required>
+<button id="loginBtn" type="submit">LOGIN AS ADMIN</button>
+</form>
+
+<div id="message"></div>
+</div>
+
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyBdS8WGoFZxgApXn39m3zx1vWoH_DT7zbk",
+authDomain:"adil-esports.firebaseapp.com",
+projectId:"adil-esports",
+storageBucket:"adil-esports.firebasestorage.app",
+messagingSenderId:"593405760479",
+appId:"1:593405760479:web:7f55fbc34aa07b76f5aa6a"
+};
+
+const ADMIN_UID="aPO8ahYRZASu0DKQ0iiaW4SOuj83";
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+
+const message=document.getElementById("message");
+const btn=document.getElementById("loginBtn");
+
+auth.onAuthStateChanged(user=>{
+if(user){
+if(user.uid===ADMIN_UID){
+location.replace("./admin.html");
+}else{
+auth.signOut();
+}
+}
+});
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+btn.disabled=true;
+btn.textContent="PLEASE WAIT...";
+message.textContent="";
+
+try{
+const result=await auth.signInWithEmailAndPassword(email,password);
+
+if(result.user.uid!==ADMIN_UID){
+await auth.signOut();
+throw new Error("Access denied! This account is not admin.");
+}
+
+message.style.color="#36d98a";
+message.textContent="Login successful!";
+location.replace("./admin.html");
+
+}catch(error){
+message.style.color="#ff6873";
+message.textContent=error.message;
+btn.disabled=false;
+btn.textContent="LOGIN AS ADMIN";
+}
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Matches | ADIL ESPORTS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070d1c;color:white;font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:18px;background:#101b31;border-bottom:1px solid #203b60}
+header h2{margin:0;color:#25baff}
+.container{max-width:650px;margin:20px auto;padding:0 14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:18px}
+.tabs button{flex:1;min-width:85px;padding:12px 8px;border:1px solid #29466d;border-radius:10px;background:#101b31;color:#b9cce5}
+.tabs button.active{background:#087cff;color:white;border-color:#087cff}
+.card{background:#101b31;border:1px solid #203b60;border-radius:16px;padding:17px;margin-bottom:14px}
+.card h3{margin:0 0 9px;color:#27baff}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.info div{background:#091529;border-radius:9px;padding:11px}
+.info small{display:block;color:#91a9c9;font-size:11px;margin-bottom:5px}
+.info b{font-size:13px}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;background:#123b36;color:#49e6a5;font-size:11px;margin-top:8px}
+.empty{text-align:center;padding:35px 15px;color:#9db4d4;background:#101b31;border:1px solid #203b60;border-radius:15px}
+.empty strong{display:block;color:#fff;font-size:18px;margin-bottom:9px}
+button{cursor:pointer}
+.smallbtn{margin-top:13px;width:100%;padding:12px;border:0;border-radius:9px;background:#087cff;color:white;font-weight:bold}
+#message{text-align:center;color:#29baff;margin:15px 0;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101b31;border-top:1px solid #203b60;display:flex;justify-content:space-around;padding:12px 5px}
+nav a{color:#9db4d4;text-decoration:none;font-size:12px;text-align:center}
+nav a.active{color:#25baff}
+</style>
+</head>
+<body>
+
+<header><h2>⚔ ADIL ESPORTS | MY MATCHES</h2></header>
+
+<div class="container">
+ <div class="tabs">
+  <button class="active" onclick="changeTab('all',this)">All</button>
+  <button onclick="changeTab('upcoming',this)">Upcoming</button>
+  <button onclick="changeTab('live',this)">Live</button>
+  <button onclick="changeTab('completed',this)">Completed</button>
+ </div>
+
+ <div id="message">Loading your matches...</div>
+ <div id="matchList"></div>
+</div>
+
+<nav>
+ <a href="index.html">⌂<br>Home</a>
+ <a href="my-match.html" class="active">⚔<br>My Matches</a>
+ <a href="profile.html">◉<br>Profile</a>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyBdS8WGoFZxgApXn39m3zx1vWoH_DT7zbk",
+ authDomain:"adil-esports.firebaseapp.com",
+ projectId:"adil-esports",
+ storageBucket:"adil-esports.firebasestorage.app",
+ messagingSenderId:"593405760479",
+ appId:"1:593405760479:web:7f55fbc34aa07b76f5aa6a"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+let allMatches=[];
+let selectedTab="all";
+
+auth.onAuthStateChanged(async user=>{
+ if(!user){
+  location.replace("login.html");
+  return;
+ }
+
+ try{
+  const player=await db.collection("users").doc(user.uid).get();
+
+  if(player.exists){
+   const p=player.data();
+   if(p.blocked===true || p.status==="blocked" || p.status==="banned"){
+    await auth.signOut();
+    location.replace("login.html");
+    return;
+   }
+  }
+
+  const snap=await db.collection("joinRequests")
+   .where("playerUid","==",user.uid).get();
+
+  allMatches=[];
+
+  for(const doc of snap.docs){
+   const join=doc.data();
+   let tournament={};
+
+   if(join.tournamentId){
+    try{
+     const t=await db.collection("tournaments").doc(join.tournamentId).get();
+     if(t.exists)tournament=t.data();
+    }catch(e){}
+   }
+
+   allMatches.push({
+    id:doc.id,
+    ...join,
+    tournament
+   });
+  }
+
+  allMatches.sort((a,b)=>{
+   const at=a.createdAt?.toMillis?.()||0;
+   const bt=b.createdAt?.toMillis?.()||0;
+   return bt-at;
+  });
+
+  document.getElementById("message").innerText=
+   allMatches.length ? "Your tournament records" : "";
+
+  renderMatches();
+
+ }catch(error){
+  document.getElementById("message").innerText=error.message;
+ }
+});
+
+function getStatus(match){
+ const s=String(match.tournament.status||match.status||"Joined").toLowerCase();
+
+ if(s.includes("complete")||s.includes("finished")||s.includes("result"))return "completed";
+ if(s==="live"||s==="ongoing"||s==="running")return "live";
+
+ const raw=match.tournament.time;
+ if(raw){
+  const date=new Date(raw);
+  if(!isNaN(date.getTime()) && date.getTime()<=Date.now())return "live";
+ }
+
+ return "upcoming";
+}
+
+function renderMatches(){
+ const list=document.getElementById("matchList");
+ list.innerHTML="";
+
+ const filtered=allMatches.filter(m=>
+  selectedTab==="all" || getStatus(m)===selectedTab
+ );
+
+ if(!filtered.length){
+  list.innerHTML='<div class="empty"><strong>No Matches Found</strong>You have no matches in this section yet.</div>';
+  return;
+ }
+
+ filtered.forEach(m=>{
+  const t=m.tournament||{};
+  const title=m.tournamentTitle||t.title||"Tournament";
+  const mode=t.mode||t.Mode||"Not specified";
+  const fee=m.entryFee??t.entryFee??0;
+  const time=t.time||"Not announced";
+  const status=getStatus(m);
+
+  const statusLabel=status.charAt(0).toUpperCase()+status.slice(1);
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  const heading=document.createElement("h3");
+  heading.textContent=title;
+  card.appendChild(heading);
+
+  const badge=document.createElement("span");
+  badge.className="status";
+  badge.textContent=statusLabel;
+  card.appendChild(badge);
+
+  const info=document.createElement("div");
+  info.className="info";
+
+  const fields=[
+   ["Game",t.game||"Free Fire"],
+   ["Mode",mode],
+   ["Entry Fee",fee+" Coins"],
+   ["Prize Pool",(t.prizePool??0)+" Coins"],
+   ["Match Time",time],
+   ["Join Status",m.status||"Joined"]
+  ];
+
+  fields.forEach(([label,value])=>{
+   const item=document.createElement("div");
+   const small=document.createElement("small");
+   small.textContent=label;
+   const b=document.createElement("b");
+   b.textContent=value;
+   item.append(small,b);
+   info.appendChild(item);
+  });
+
+  card.appendChild(info);
+
+  const note=document.createElement("p");
+  note.style.cssText="font-size:12px;color:#9db4d4;line-height:1.5;margin:14px 0 0";
+  note.textContent="Room details will appear here when they are made available to players by Admin.";
+  card.appendChild(note);
+
+  list.appendChild(card);
+ });
+}
+
+function changeTab(tab,btn){
+ selectedTab=tab;
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ renderMatches();
+}
+</script>
+</body>
+  </html>
